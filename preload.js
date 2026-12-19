@@ -6,5 +6,5 @@ contextBridge.exposeInMainWorld('store', {
   exportBackup: () => ipcRenderer.invoke('store:export'),
   importBackup: () => ipcRenderer.invoke('store:import'),
   reveal: () => ipcRenderer.invoke('store:reveal'),
-  platform: process.platform
+  platform: process.platform,
 });

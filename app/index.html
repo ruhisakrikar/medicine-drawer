@@ -1,576 +1,209 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
-<title>The Medicine Drawer</title>
-<style>
-/* Inter: the typeface Figma's interface is set in (SIL Open Font License, fonts/Inter-OFL.txt) */
-@font-face{font-family:"Inter";src:url(fonts/Inter.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-:root{color-scheme:light dark;
---bg:light-dark(#f4f7f5,#0e1412);--ink:light-dark(#121a16,#e9eee9);--soft:light-dark(#4a564f,#a9b5ad);
---card:light-dark(#ffffff,#18211d);--line:light-dark(#d3ddd7,#2b3832);--edge:light-dark(#76857c,#7d8d84);
---accent:light-dark(#2a6553,#86ccae);--onAccent:light-dark(#ffffff,#0e1412);--focus:light-dark(#1d5242,#9be0c2);
---lac1:light-dark(#a8c5b5,#2f4c41);--lac2:light-dark(#8fb2a0,#243d33);--frame:light-dark(#6e917f,#16261f);
---dr1:light-dark(#bfd6c8,#3a5c4f);--dr2:light-dark(#a6c2b2,#2e4b40);--drEdge:light-dark(#7d9e8c,#1a2c25);
---paper:#fbf8f1;--paperInk:#1f241f;--pull:light-dark(#3c4740,#c9a253);
---red:#b2352b;--remedy:#b2352b;--recipe:#83570b;--practice:#2a6553;
---zh:"Songti SC","Songti TC","Noto Serif TC",serif;
---sans:"Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",system-ui,sans-serif;
---pad:max(16px,4vw,calc((100% - 1240px)/2))}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);letter-spacing:-.006em;font-optical-sizing:auto;font-feature-settings:"cv11","calt";overflow-x:clip;-webkit-font-smoothing:antialiased}
-h1,h2,h3{font-weight:600;line-height:1.15;letter-spacing:-.02em;margin:0}
-p{margin:0}
-button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.zh{font-family:var(--zh);font-weight:700}
-.skip{position:fixed;left:12px;top:-80px;z-index:60;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
-.skip:focus{top:38px}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'"
+    />
+    <title>The Medicine Drawer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#drawers">Skip to drawers</a>
+    <div class="dragbar" aria-hidden="true"></div>
 
-/* header: one row, kept quiet so the cabinet leads */
-.dragbar{position:fixed;top:0;left:0;right:0;height:30px;-webkit-app-region:drag;z-index:30}
-body.ovopen .dragbar{display:none}
-dialog,dialog *{-webkit-app-region:no-drag}
-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:max(40px,3vw) var(--pad) 0}
-.seal{grid-row:1/3;width:36px;height:36px;background:var(--red);color:#fff;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 13px/1.02 var(--zh)}
-header h1{font-size:19px}
-header p{grid-column:2;color:var(--soft);font-size:13.5px;margin-top:1px}
-.newbtn{grid-column:3;grid-row:1/3;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:9px 16px;font-weight:600;font-size:14px;min-height:40px}
-.newbtn:hover{opacity:.88}
-@media(max-width:560px){header p{grid-column:1/-1;margin-top:10px}.seal{grid-row:1}.newbtn{grid-row:1}}
+    <header>
+      <div class="seal" aria-hidden="true"><span>药</span><span>屉</span></div>
+      <h1>The Medicine Drawer</h1>
+      <p>Remedies, food therapy and daily practices I follow, kept so I can make them again.</p>
+      <button class="newbtn" id="addBtn" type="button" aria-keyshortcuts="Meta+N">
+        + New entry
+      </button>
+    </header>
 
-/* main: one grid, no inner wrappers */
-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:clamp(24px,3vw,48px);padding:22px var(--pad) clamp(32px,4vw,56px)}
-main>.full{grid-column:1/-1}
-@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+    <main>
+      <h2 class="sr">Drawers</h2>
+      <div class="filters full">
+        <div class="frow">
+          <div class="seg" id="tabs" role="group" aria-label="Kind"></div>
+          <label class="sr" for="q">Search entries</label
+          ><input
+            id="q"
+            type="search"
+            placeholder="Search names, herbs, notes"
+            aria-keyshortcuts="Meta+F"
+          />
+          <div class="ingbox">
+            <button
+              type="button"
+              id="ingBtn"
+              class="chip"
+              aria-expanded="false"
+              aria-controls="ingPop"
+            >
+              <span id="ingLbl">Ingredients</span
+              ><svg
+                viewBox="0 0 12 12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <path d="M2.5 4.5L6 8l3.5-3.5" />
+              </svg>
+            </button>
+            <div id="ingPop" class="pop" role="group" aria-label="Filter by ingredients" hidden>
+              <label class="sr" for="ingQ">Search ingredients</label
+              ><input id="ingQ" type="search" placeholder="Search ingredients" />
+              <div id="ingList" class="ilist"></div>
+              <div class="popf">
+                <button type="button" id="ingClr">Clear</button
+                ><button type="button" id="ingDone">Done</button>
+              </div>
+            </div>
+          </div>
+          <button id="clear" type="button" hidden>Clear filters</button>
+        </div>
+        <div class="frow" id="helpF" role="group" aria-labelledby="helpL">
+          <span class="flab" id="helpL">Helps with</span>
+        </div>
+        <div class="frow" id="seasF" role="group" aria-labelledby="seasL">
+          <span class="flab" id="seasL">Season</span>
+        </div>
+      </div>
+      <div class="cabinet full" id="drawers" tabindex="-1"></div>
+      <p class="capnote full"><span id="capL" role="status"></span><span id="mode"></span></p>
+      <div class="drafts full" id="drafts" role="group" aria-labelledby="dftH" hidden></div>
+      <section aria-labelledby="rh">
+        <h2 id="rh">Recently changed</h2>
+        <p class="sub">What I added or adjusted last.</p>
+        <div class="list" id="recent"></div>
+      </section>
+      <section aria-labelledby="nh">
+        <h2 id="nh">Latest notes</h2>
+        <p class="sub">Dated notes from inside each drawer.</p>
+        <div class="list log2" id="notesAll"></div>
+      </section>
+      <section class="full" aria-labelledby="ph">
+        <h2 id="ph">Pantry</h2>
+        <p class="sub">Every ingredient across my drawers. Pick one to see what uses it.</p>
+        <div class="pantry" id="pantry"></div>
+      </section>
+    </main>
 
-/* filters */
-.filters{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
-.frow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.flab{font-size:13px;font-weight:500;color:var(--soft);width:84px;flex:none}
-@media(max-width:620px){.flab{width:100%}}
-.seg{display:flex;flex-wrap:wrap;gap:2px}
-.seg button{border:0;background:transparent;border-radius:8px;padding:7px 12px;min-height:36px;font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center;color:var(--soft)}
-.seg button:hover{color:var(--ink);background:var(--line)}
-.seg button b{font:700 14px/1 var(--zh);color:light-dark(var(--kc,var(--ink)),inherit)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button[aria-pressed=true] b{color:inherit}
-#q{flex:1 1 220px;border:1px solid var(--edge);background:var(--card);border-radius:8px;padding:8px 12px;font-size:14.5px;min-height:38px}
-::placeholder{color:light-dark(#5f6a63,#97a39b);opacity:1}
-.chip{border:1px solid var(--edge);background:transparent;border-radius:999px;padding:5px 12px;min-height:32px;font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
-.chip:hover{background:var(--line)}
-.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
-.chip .now{font-size:11px;font-weight:600;border-radius:99px;padding:1px 6px;background:var(--red);color:#fff}
-.ingbox{position:relative}
-#ingBtn.on{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
-#ingBtn svg{width:12px;height:12px}
-.pop{position:absolute;top:calc(100% + 6px);right:0;z-index:35;width:min(300px,86vw);background:var(--card);color:var(--ink);border:1px solid var(--edge);border-radius:12px;box-shadow:0 18px 40px -12px rgba(10,30,20,.35);padding:10px}
-.pop[hidden]{display:none}
-#ingQ{width:100%;border:1px solid var(--edge);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:14.5px;min-height:38px}
-.ilist{max-height:260px;overflow:auto;margin:8px 0;display:flex;flex-direction:column}
-.ilist label{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:7px;cursor:pointer;font-size:14px}
-.ilist label:hover{background:var(--bg)}
-.ilist input{accent-color:var(--accent);width:16px;height:16px}
-.ilist small{margin-left:auto;color:var(--soft);font-size:12.5px}
-.popf{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:8px}
-.popf button{border:0;background:transparent;font-size:14px;padding:6px 10px;border-radius:6px;min-height:32px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.popf button#ingDone{background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}
-#clear{border:0;background:transparent;color:var(--ink);font-size:13.5px;font-weight:500;padding:6px 8px;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+    <footer>
+      <p>A personal record of what I follow. Not medical advice.</p>
+      <div class="links">
+        <button type="button" id="expBtn">Back up…</button
+        ><button type="button" id="impBtn">Restore from backup…</button
+        ><button type="button" id="revBtn">Show data file</button>
+      </div>
+    </footer>
 
-/* the cabinet: the one dominant thing on the page */
-.cabinet{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,.8vw,10px);background:linear-gradient(180deg,var(--lac1),var(--lac2));border-radius:12px;padding:clamp(10px,1.3vw,16px);box-shadow:inset 0 0 0 3px var(--frame),inset 0 2px 0 3px rgba(255,255,255,.25),0 28px 60px -26px rgba(20,50,40,.6)}
-.cabinet:focus{outline:none}
-@media(max-width:1000px){.cabinet{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:560px){.cabinet{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.dr{position:relative;aspect-ratio:1.2;border:0;padding:10px 10px 32px;border-radius:4px;background:linear-gradient(180deg,var(--dr1),var(--dr2));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.12),0 2px 0 var(--drEdge),0 5px 9px rgba(20,50,40,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .16s}
-.dr:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.dr:hover{transform:translateY(-2px)}
-.dr:active{transform:translateY(1px)}
-.lab{width:86%;min-height:46%;background:var(--paper);border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.18);padding:7px 6px 6px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:2px}
-.lab .k{width:18px;height:18px;border-radius:3px;background:var(--kc);color:#fff;font:700 11px/18px var(--zh);margin-bottom:3px}
-.lab .n{font:600 clamp(12.5px,1.1vw,14px)/1.2 var(--sans);letter-spacing:-.01em;color:var(--paperInk);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lab .c{font:500 13px/1.15 var(--zh);color:#4f5b53}
-.lab .ps{font-size:11px;font-weight:600;color:#4f5b53;text-transform:uppercase;letter-spacing:.04em}
-.pull{position:absolute;left:50%;bottom:9px;width:24px;height:12px;transform:translateX(-50%);border:2.5px solid var(--pull);border-top:0;border-radius:0 0 13px 13px}
-.pull::before{content:"";position:absolute;left:50%;top:-5px;width:11px;height:5px;transform:translateX(-50%);background:var(--pull);border-radius:2px}
-.dr.empty .lab{background:rgba(255,255,255,.2);box-shadow:none}
-.dr.empty .lab .n{color:light-dark(#22302a,#eef3ef);font-weight:600}
-.dr.rest .lab{background:#e9e6de}
-.capnote{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:13.5px;color:var(--soft)}
-@media(prefers-reduced-motion:reduce){.dr{transition:none}.dr:hover{transform:none}}
-.drafts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:14px}
-.drafts>h2{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-right:2px}
-.dft{display:inline-flex;align-items:stretch;border:1px dashed var(--edge);border-radius:999px;overflow:hidden}
-.dft button{border:0;background:none;padding:6px 6px 6px 13px;min-height:34px}
-.dft button small{color:var(--soft);margin-left:6px}
-.dft button+button{padding:6px 12px 6px 8px;color:var(--soft);font-size:17px;line-height:1;min-width:34px}
-.dft button:hover{color:var(--ink);background:var(--line)}
+    <dialog id="ov" class="slip" aria-labelledby="vTitle">
+      <button class="x" id="xBtn" type="button" aria-label="Close">×</button>
+      <div id="view"></div>
+      <form id="form" hidden novalidate>
+        <p class="kind" id="fKind">New entry</p>
+        <h2 id="fTitle" class="ftitle">Add a drawer</h2>
+        <div class="dban" id="dBan" role="status" hidden></div>
+        <div class="f">
+          <label class="w namef"
+            ><span class="sr">Name</span
+            ><input
+              id="f-name"
+              required
+              aria-required="true"
+              placeholder="Name it, e.g. Ginger and red date tea"
+              autocomplete="off"
+          /></label>
+          <p class="err w" id="nameErr" hidden>Give it a name so you can find it later.</p>
+          <fieldset class="w">
+            <legend class="lbl">Kind</legend>
+            <label
+              ><input type="radio" name="kind" id="k-remedy" value="remedy" checked /><b
+                aria-hidden="true"
+                >方</b
+              >Remedy</label
+            >
+            <label
+              ><input type="radio" name="kind" id="k-recipe" value="recipe" /><b aria-hidden="true"
+                >膳</b
+              >Recipe</label
+            >
+            <label
+              ><input type="radio" name="kind" id="k-practice" value="practice" /><b
+                aria-hidden="true"
+                >养</b
+              >Practice</label
+            >
+          </fieldset>
+          <label class="w"
+            >What it's for<input
+              id="f-purpose"
+              placeholder="Warming the stomach, cold hands in winter"
+          /></label>
+          <fieldset class="w" id="fHelps"><legend class="lbl">Helps with</legend></fieldset>
+          <fieldset class="w" id="fSeas"><legend class="lbl">Seasons</legend></fieldset>
+          <label>Chinese name (optional)<input id="f-zh" lang="zh" placeholder="姜枣茶" /></label>
+          <label
+            >Nature<select id="f-nature">
+              <option value="">Not noted</option>
+              <option value="warm">Warming 温</option>
+              <option value="neutral">Neutral 平</option>
+              <option value="cool">Cooling 凉</option>
+            </select></label
+          >
+          <label
+            >When<select id="f-timing">
+              <option value="morning">Morning</option>
+              <option value="midday">Midday</option>
+              <option value="evening">Evening</option>
+              <option value="asneeded">As needed</option>
+            </select></label
+          >
+          <label>Amount / how often<input id="f-dose" placeholder="1 cup, 3 times a week" /></label>
+          <label
+            >Status<select id="f-status">
+              <option value="active">Using now</option>
+              <option value="resting">Paused</option>
+            </select></label
+          >
+          <label>Source<input id="f-source" placeholder="Practitioner, book, family" /></label>
+          <label class="w"
+            >Ingredients, one per line<textarea
+              id="f-ingr"
+              placeholder="3 slices fresh ginger&#10;5 red dates, pitted&#10;1 tbsp brown sugar"
+            ></textarea>
+          </label>
+          <label class="w"
+            >Method: press Return for the next step<textarea
+              id="f-steps"
+              placeholder="1. Simmer ginger and dates in 500 ml water for 20 min&#10;2. Stir in sugar off the heat"
+            ></textarea>
+          </label>
+          <label class="w"
+            >Tags<input id="f-tags" placeholder="anything else to search by"
+          /></label>
+          <label class="w"
+            >Notes<textarea id="f-notes" placeholder="Anything to remember about it"></textarea>
+          </label>
+        </div>
+        <div class="acts">
+          <button class="btn" type="submit">Save</button
+          ><button class="btn lite" type="button" id="cancelBtn">Cancel</button
+          ><button class="btn lite" type="button" id="discBtn" hidden>Discard draft</button
+          ><span class="dsave" id="dSave" aria-live="polite"></span>
+        </div>
+      </form>
+    </dialog>
 
-/* lower sections */
-main>section{margin-top:clamp(36px,4.5vw,56px)}
-main>section h2{font-size:17px}
-.sub{color:var(--soft);margin:3px 0 12px;font-size:13.5px}
-.list{display:flex;flex-direction:column}
-.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:start;width:100%}
-.row:hover{background:var(--card)}
-.row .k{width:26px;height:26px;border-radius:6px;background:var(--kc);color:#fff;display:grid;place-items:center;font:700 13px/1 var(--zh)}
-.row b{font-weight:600}
-.row small{display:block;color:var(--soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row time{font-size:12.5px;color:var(--soft);white-space:nowrap}
-.log2 .row{grid-template-columns:minmax(0,1fr) auto}
-.log2 q{display:block;quotes:none;font-size:14px}
-.none{color:var(--soft);font-size:14px;padding:10px 0}
-.pantry{display:flex;flex-wrap:wrap;gap:6px}
-.pantry button{border:1px solid var(--edge);background:transparent;border-radius:999px;padding:5px 6px 5px 13px;min-height:34px;font-size:13.5px;display:inline-flex;gap:8px;align-items:center}
-.pantry button:hover{background:var(--line)}
-.pantry button span[aria-hidden]{min-width:22px;height:22px;border-radius:99px;background:var(--line);font-size:12px;display:grid;place-items:center;padding:0 6px}
-.pantry button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--onAccent)}
-.pantry button[aria-pressed=true] span[aria-hidden]{background:rgba(255,255,255,.22)}
-footer{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;border-top:1px solid var(--line);padding:18px var(--pad) 26px;font-size:13px;color:var(--soft)}
-.links{display:flex;gap:2px;flex-wrap:wrap}
-.links button{border:0;background:transparent;border-radius:6px;padding:6px 8px;min-height:32px;font-size:13px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.links button:hover{background:var(--line)}
+    <div id="toast" role="status">
+      <span id="tmsg"></span><button type="button" id="undo">Undo</button>
+    </div>
 
-/* entry sheet: a native modal dialog, so focus stays inside and the page behind is inert */
-dialog.slip{width:min(720px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 48px);margin:24px auto auto;padding:clamp(24px,4vw,44px);border:0;border-radius:14px;background:#fbfaf6;color:#18201b;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);overflow:auto;color-scheme:light}
-dialog.slip::backdrop{background:rgba(8,16,12,.55)}
-.x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.06);font-size:22px;line-height:1;color:#18201b}
-.x:hover{background:rgba(0,0,0,.1)}
-.slip :focus-visible{outline-color:#1d5242}
-.stamp{width:30px;height:30px;border-radius:6px;background:var(--kc);color:#fff;display:inline-grid;place-items:center;font:700 16px/1 var(--zh);vertical-align:middle;margin-right:8px}
-.slip .kind{font-size:13px;font-weight:500;color:#4f5a53;display:flex;align-items:center}
-.slip #vTitle{font-size:clamp(30px,5vw,42px);font-weight:650;letter-spacing:-.03em;margin:12px 0 0;padding-right:44px}
-.slip #vTitle:focus{outline:none}
-.slip .czh{font:500 19px/1.3 var(--zh);color:#4f5a53;margin-top:6px}
-.slip .why{font-size:16px;margin:12px 0 0;color:#2f3631}
-.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 20px;margin:22px 0 0;font-size:14px}
-.facts dt{color:#525d56}
-.facts dd{margin:0}
-.slip h3{font-size:14px;font-weight:600;margin:28px 0 8px;color:#18201b}
-.ing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:0;padding:0;list-style:none}
-.ing li{padding:6px 0;border-bottom:1px solid #e3e1d9}
-@media(max-width:520px){.ing{grid-template-columns:1fr}}
-.steps{margin:0;padding:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:5px 0}
-.steps li::before{content:counter(s);width:23px;height:23px;border-radius:50%;background:#f3e3e1;color:#9a2d24;display:grid;place-items:center;font-size:12px;font-weight:600;margin-top:1px}
-.txt{white-space:pre-wrap}
-.notes{list-style:none;margin:0;padding:0}
-.notes li{display:grid;grid-template-columns:88px minmax(0,1fr) 32px;gap:10px;padding:7px 0;border-bottom:1px solid #e3e1d9;align-items:start}
-.notes time{font-size:13px;color:#525d56;padding-top:2px}
-.notes button{border:0;background:transparent;color:#525d56;width:32px;height:32px;border-radius:50%;font-size:18px}
-.notes button:hover{background:rgba(0,0,0,.06)}
-.addnote{display:flex;gap:8px;margin-top:10px}
-.addnote input{flex:1;border:1px solid #76857c;background:#fff;border-radius:8px;padding:8px 12px;font-size:14.5px;min-height:40px;color:#18201b}
-.slip ::placeholder{color:#5f6a63}
-.btn{border:0;border-radius:8px;padding:8px 16px;min-height:40px;font-weight:600;font-size:14px;background:#18201b;color:#fff}
-.btn:hover{background:#2c3630}
-.btn.lite{background:transparent;border:1px solid #76857c;color:#18201b;font-weight:500}
-.btn.lite:hover{background:rgba(0,0,0,.05)}
-.btn.red{background:transparent;color:#a32f26;border:1px solid #b2352b;font-weight:500;margin-left:auto}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:28px}
-.dban,.dnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 0;padding:9px 14px;border-radius:10px;background:#e7efe9;border:1px dashed #6f8478;color:#1f2a24;font-size:14px}
-.dsave{font-size:13px;color:#525d56;margin-left:auto;align-self:center}
-.linkb{border:0;background:none;padding:0;font:inherit;font-weight:600;color:#1d5242;text-decoration:underline;text-underline-offset:3px}
-
-/* form: the name field leads */
-.ftitle{font-size:13px;font-weight:500;color:#4f5a53;letter-spacing:0}
-.slip form .kind{display:none}
-.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:6px}
-.f .w{grid-column:1/-1}
-@media(max-width:520px){.f{grid-template-columns:1fr}}
-.f>label,.lbl{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#3f4a43;font-weight:500}
-.f input:not([type]),.f select,.f textarea{border:1px solid #76857c;background:#fff;border-radius:8px;padding:8px 12px;font-size:14.5px;color:#18201b;min-height:40px;font-weight:400}
-.f textarea{min-height:96px;resize:vertical;line-height:1.5}
-.f>label.namef{font-size:0;gap:0}
-.f>label.namef>span{font-size:13px}
-.f #f-name{font-size:clamp(24px,3.6vw,30px);font-weight:600;letter-spacing:-.025em;border:0;border-bottom:2px solid #76857c;border-radius:0;background:transparent;padding:4px 0 8px;min-height:52px}
-.f #f-name:focus-visible{outline:none;border-bottom-color:#1d5242;box-shadow:0 2px 0 #1d5242}
-.f #f-name[aria-invalid=true]{border-bottom-color:#b2352b}
-.err{color:#a32f26;font-size:13.5px;font-weight:500;margin-top:-8px}
-fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
-fieldset>legend{padding:0;margin-bottom:7px;float:left;width:100%}
-fieldset label{display:flex;align-items:center;gap:7px;border:1px solid #76857c;border-radius:8px;padding:6px 12px;min-height:38px;cursor:pointer;font-size:14px;background:#fff}
-fieldset label b{font:700 15px/1 var(--zh);color:var(--red)}
-form input[type=radio],form input[type=checkbox]{accent-color:#2a6553;width:16px;height:16px;margin:0}
-fieldset label:has(input:checked){border-color:#2a6553;box-shadow:inset 0 0 0 1px #2a6553;background:#eef5f1}
-fieldset label:has(:focus-visible){outline:2px solid #1d5242;outline-offset:2px}
-fieldset input:focus-visible{outline:none}
-.hint{font-weight:400;color:#56615a}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#17201c;color:#eef3ef;padding:8px 8px 8px 18px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:45;max-width:calc(100% - 24px);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px}
-#toast.on{display:flex}
-#toast button{background:#eef3ef;color:#17201c;border:0;border-radius:8px;padding:7px 13px;min-height:34px;font-weight:600}
-#toast button:focus-visible{outline-color:#9be0c2}
-@media(forced-colors:active){.dr,.chip,.seg button,.btn,.row{border:1px solid ButtonText}.lab .k,.row .k,.stamp,.seal{forced-color-adjust:none}}
-</style>
-</head>
-<body>
-<a class="skip" href="#drawers">Skip to drawers</a>
-<div class="dragbar" aria-hidden="true"></div>
-
-<header>
- <div class="seal" aria-hidden="true"><span>药</span><span>屉</span></div>
- <h1>The Medicine Drawer</h1>
- <p>Remedies, food therapy and daily practices I follow, kept so I can make them again.</p>
- <button class="newbtn" id="addBtn" type="button" aria-keyshortcuts="Meta+N">+ New entry</button>
-</header>
-
-<main>
- <h2 class="sr">Drawers</h2>
- <div class="filters full">
-  <div class="frow">
-   <div class="seg" id="tabs" role="group" aria-label="Kind"></div>
-   <label class="sr" for="q">Search entries</label><input id="q" type="search" placeholder="Search names, herbs, notes" aria-keyshortcuts="Meta+F">
-   <div class="ingbox"><button type="button" id="ingBtn" class="chip" aria-expanded="false" aria-controls="ingPop"><span id="ingLbl">Ingredients</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5"/></svg></button><div id="ingPop" class="pop" role="group" aria-label="Filter by ingredients" hidden><label class="sr" for="ingQ">Search ingredients</label><input id="ingQ" type="search" placeholder="Search ingredients"><div id="ingList" class="ilist"></div><div class="popf"><button type="button" id="ingClr">Clear</button><button type="button" id="ingDone">Done</button></div></div></div>
-   <button id="clear" type="button" hidden>Clear filters</button>
-  </div>
-  <div class="frow" id="helpF" role="group" aria-labelledby="helpL"><span class="flab" id="helpL">Helps with</span></div>
-  <div class="frow" id="seasF" role="group" aria-labelledby="seasL"><span class="flab" id="seasL">Season</span></div>
- </div>
- <div class="cabinet full" id="drawers" tabindex="-1"></div>
- <p class="capnote full"><span id="capL" role="status"></span><span id="mode"></span></p>
- <div class="drafts full" id="drafts" role="group" aria-labelledby="dftH" hidden></div>
- <section aria-labelledby="rh">
-  <h2 id="rh">Recently changed</h2>
-  <p class="sub">What I added or adjusted last.</p>
-  <div class="list" id="recent"></div>
- </section>
- <section aria-labelledby="nh">
-  <h2 id="nh">Latest notes</h2>
-  <p class="sub">Dated notes from inside each drawer.</p>
-  <div class="list log2" id="notesAll"></div>
- </section>
- <section class="full" aria-labelledby="ph">
-  <h2 id="ph">Pantry</h2>
-  <p class="sub">Every ingredient across my drawers. Pick one to see what uses it.</p>
-  <div class="pantry" id="pantry"></div>
- </section>
-</main>
-
-<footer>
- <p>A personal record of what I follow. Not medical advice.</p>
- <div class="links"><button type="button" id="expBtn">Back up…</button><button type="button" id="impBtn">Restore from backup…</button><button type="button" id="revBtn">Show data file</button></div>
-</footer>
-
-<dialog id="ov" class="slip" aria-labelledby="vTitle">
- <button class="x" id="xBtn" type="button" aria-label="Close">×</button>
- <div id="view"></div>
- <form id="form" hidden novalidate>
-  <p class="kind" id="fKind">New entry</p>
-  <h2 id="fTitle" class="ftitle">Add a drawer</h2>
-  <div class="dban" id="dBan" role="status" hidden></div>
-  <div class="f">
-   <label class="w namef"><span class="sr">Name</span><input id="f-name" required aria-required="true" placeholder="Name it, e.g. Ginger and red date tea" autocomplete="off"></label>
-   <p class="err w" id="nameErr" hidden>Give it a name so you can find it later.</p>
-   <fieldset class="w"><legend class="lbl">Kind</legend>
-    <label><input type="radio" name="kind" id="k-remedy" value="remedy" checked><b aria-hidden="true">方</b>Remedy</label>
-    <label><input type="radio" name="kind" id="k-recipe" value="recipe"><b aria-hidden="true">膳</b>Recipe</label>
-    <label><input type="radio" name="kind" id="k-practice" value="practice"><b aria-hidden="true">养</b>Practice</label>
-   </fieldset>
-   <label class="w">What it's for<input id="f-purpose" placeholder="Warming the stomach, cold hands in winter"></label>
-   <fieldset class="w" id="fHelps"><legend class="lbl">Helps with</legend></fieldset>
-   <fieldset class="w" id="fSeas"><legend class="lbl">Seasons</legend></fieldset>
-   <label>Chinese name (optional)<input id="f-zh" lang="zh" placeholder="姜枣茶"></label>
-   <label>Nature<select id="f-nature"><option value="">Not noted</option><option value="warm">Warming 温</option><option value="neutral">Neutral 平</option><option value="cool">Cooling 凉</option></select></label>
-   <label>When<select id="f-timing"><option value="morning">Morning</option><option value="midday">Midday</option><option value="evening">Evening</option><option value="asneeded">As needed</option></select></label>
-   <label>Amount / how often<input id="f-dose" placeholder="1 cup, 3 times a week"></label>
-   <label>Status<select id="f-status"><option value="active">Using now</option><option value="resting">Paused</option></select></label>
-   <label>Source<input id="f-source" placeholder="Practitioner, book, family"></label>
-   <label class="w">Ingredients, one per line<textarea id="f-ingr" placeholder="3 slices fresh ginger&#10;5 red dates, pitted&#10;1 tbsp brown sugar"></textarea></label>
-   <label class="w">Method: press Return for the next step<textarea id="f-steps" placeholder="1. Simmer ginger and dates in 500 ml water for 20 min&#10;2. Stir in sugar off the heat"></textarea></label>
-   <label class="w">Tags<input id="f-tags" placeholder="anything else to search by"></label>
-   <label class="w">Notes<textarea id="f-notes" placeholder="Anything to remember about it"></textarea></label>
-  </div>
-  <div class="acts"><button class="btn" type="submit">Save</button><button class="btn lite" type="button" id="cancelBtn">Cancel</button><button class="btn lite" type="button" id="discBtn" hidden>Discard draft</button><span class="dsave" id="dSave" aria-live="polite"></span></div>
- </form>
-</dialog>
-
-<div id="toast" role="status"><span id="tmsg"></span><button type="button" id="undo">Undo</button></div>
-
-<script>
-{
-const $=i=>document.getElementById(i);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const K={remedy:{zh:'方',en:'Remedy',pl:'Remedies'},recipe:{zh:'膳',en:'Recipe',pl:'Recipes'},practice:{zh:'养',en:'Practice',pl:'Practices'}};
-const HELPS=['Sleep','Digestion','Energy','Stress & calm','Skin','Cycle','Immunity','Aches & pain'];
-const SEAS=[['spring','春','Spring'],['summer','夏','Summer'],['autumn','秋','Autumn'],['winter','冬','Winter']];
-const TIME={morning:'Morning',midday:'Midday',evening:'Evening',asneeded:'As needed'};
-const NAT={warm:'Warming 温',neutral:'Neutral 平',cool:'Cooling 凉'};
-const nowSeason=()=>['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][new Date().getMonth()];
-const kc=k=>'var(--'+(K[k]?k:'remedy')+')';
-const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
-/* step numbers: shown in the Method box while editing, stored without them */
-const NUM=/^\s*\d+[.)](\s+|$)/;
-const stripNums=s=>String(s||'').split('\n').map(l=>l.replace(NUM,'')).join('\n');
-function numberSteps(s){let n=0;return String(s||'').split('\n').map(l=>{const had=NUM.test(l),t=l.replace(NUM,'');return t.trim()||had?(++n)+'. '+t:t}).join('\n')}
-const keyOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const fmtD=k=>{const [y,m,d]=String(k).split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:new Date().getFullYear()===y?undefined:'numeric'})};
-const ago=t=>{if(!t)return'';const s=(Date.now()-t)/1000;return s<3600?'just now':s<86400?Math.round(s/3600)+'h ago':s<86400*30?Math.round(s/86400)+'d ago':new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
-/* "3 slices fresh ginger, sliced" -> "ginger" */
-const UNITS='(?:g|gram|grams|kg|mg|ml|l|liter|liters|litre|litres|oz|tsp|teaspoons?|tbsp|tablespoons?|cups?|slices?|pieces?|pcs|pinch(?:es)?|handfuls?|dash(?:es)?|drops?|sprigs?|stalks?|cloves?|bunch(?:es)?|thumb|inch|cm|bowls?|knobs?)';
-const ingName=line=>{let s=line.toLowerCase().split(/[,(;]/)[0];
- s=s.replace(/^[\s\d\/.½¼¾⅓⅔~–-]+(?:to\s+[\d\/.]+\s*)?/,'').replace(new RegExp('^'+UNITS+'\\.?\\s+(?:of\\s+)?'),'').replace(/^(?:fresh|dried|raw|organic|whole|small|large|a few|few)\s+/g,'').replace(/^(?:fresh|dried|raw)\s+/,'').trim();
- return s.length>1?s:'';};
-const ingsOf=i=>[...new Set(lines(i.ingr).map(ingName).filter(Boolean))];
-
-let items=[],drafts={},dKey=null,dBase='',loaded=false,F={kind:'all',help:'',seas:'',ings:[]},openId=null,undoData=null,tT=null;
-
-/* ---- storage: a JSON file on this Mac (falls back to browser storage outside the app) ---- */
-const S=window.store;
-const LK='medicine-drawer-v1';
-const okD=d=>d&&typeof d==='object'&&!Array.isArray(d)?d:{};
-async function load(){
- try{ if(S){const d=await S.load();items=Array.isArray(d?.items)?d.items:[];drafts=okD(d?.drafts);$('mode').textContent=''}
-      else{items=JSON.parse(localStorage.getItem(LK)||'[]');drafts=okD(JSON.parse(localStorage.getItem(LK+'-drafts')||'{}'));$('mode').textContent='Preview: saving in this browser only.'} }
- catch(e){items=[];drafts={};$('mode').textContent="Couldn't open your saved drawers."}
- loaded=true;renderAll();
-}
-const payload=()=>({version:1,saved:Date.now(),items,drafts});
-function saveLocal(){localStorage.setItem(LK,JSON.stringify(items));localStorage.setItem(LK+'-drafts',JSON.stringify(drafts))}
-let sv=null;function persist(){clearTimeout(sv);sv=setTimeout(async()=>{sv=null;try{S?await S.save(payload()):saveLocal()}catch(e){toast("Couldn't save. Try again.")}},150)}
-/* if the app is closed or quit with a save still waiting, write it before the window goes */
-function flushNow(){if(sv===null||!loaded)return;clearTimeout(sv);sv=null;try{S?(S.saveSync?S.saveSync(payload()):S.save(payload())):saveLocal()}catch(e){}}
-addEventListener('beforeunload',flushNow);addEventListener('pagehide',flushNow);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNow()});
-function put(obj){const k=items.findIndex(x=>x.id===obj.id);k<0?items.push(obj):items[k]=obj;persist();renderAll()}
-function del(id){items=items.filter(x=>x.id!==id);persist();renderAll()}
-
-/* ---- filters ---- */
-$('tabs').innerHTML=[['all','','All'],...Object.entries(K).map(([k,v])=>[k,v.zh,v.pl])].map(([k,z,l])=>'<button type="button" data-k="'+k+'" style="--kc:'+(k==='all'?'var(--ink)':kc(k))+'" aria-pressed="'+(k==='all')+'">'+(z?'<b aria-hidden="true">'+z+'</b>':'')+l+'</button>').join('');
-$('helpF').insertAdjacentHTML('beforeend',HELPS.map(h=>'<button type="button" class="chip" data-help="'+esc(h)+'" aria-pressed="false">'+esc(h)+'</button>').join(''));
-$('seasF').insertAdjacentHTML('beforeend',SEAS.map(([k,z,l])=>'<button type="button" class="chip" data-seas="'+k+'" aria-pressed="false"><span class="zh" aria-hidden="true">'+z+'</span>'+l+(k===nowSeason()?'<span class="now">now</span>':'')+'</button>').join(''));
-$('fHelps').insertAdjacentHTML('beforeend',HELPS.map((h,n)=>'<label><input type="checkbox" id="h-'+n+'" value="'+esc(h)+'">'+esc(h)+'</label>').join(''));
-$('fSeas').insertAdjacentHTML('beforeend',SEAS.map(([k,z,l])=>'<label><input type="checkbox" id="s-'+k+'" value="'+k+'"><b aria-hidden="true">'+z+'</b>'+l+'</label>').join(''));
-
-const anyF=()=>F.kind!=='all'||F.help||F.seas||F.ings.length||$('q').value.trim();
-function matches(i){const q=$('q').value.trim().toLowerCase();
- return (F.kind==='all'||i.kind===F.kind)&&(!F.help||(i.helps||[]).includes(F.help))&&(!F.seas||(i.seasons||[]).includes(F.seas))&&(!F.ings.length||(g=>F.ings.every(n=>g.includes(n)))(ingsOf(i)))&&
-  (!q||[i.name,i.zh,i.purpose,i.ingr,i.steps,i.tags,i.notes,i.source,(i.helps||[]).join(' '),(i.log||[]).map(n=>n.t).join(' ')].join(' ').toLowerCase().includes(q))}
-function syncFilterUI(){
- document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===F.kind));
- document.querySelectorAll('[data-help]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.help===F.help));
- document.querySelectorAll('[data-seas]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.seas===F.seas));
- const n=F.ings.length;$('ingLbl').textContent=n===0?'Ingredients':n===1?F.ings[0]:n+' ingredients';$('ingBtn').classList.toggle('on',n>0);
- document.querySelectorAll('#pantry [data-ing]').forEach(b=>b.setAttribute('aria-pressed',F.ings.includes(b.dataset.ing)));
- $('clear').hidden=!anyF();
-}
-
-/* ---- render ---- */
-function pantryList(){const m=new Map();items.forEach(i=>ingsOf(i).forEach(n=>m.set(n,(m.get(n)||0)+1)));return [...m].sort((a,b)=>a[0].localeCompare(b[0]))}
-function renderDrawers(){
- const el=$('drawers');
- if(!loaded){el.innerHTML=[...Array(12)].map(()=>'<div class="dr empty" aria-hidden="true"><span class="lab"><span class="n">·</span></span><span class="pull"></span></div>').join('');return}
- const ns=nowSeason();
- const sorted=[...items].sort((a,b)=>(a.status==='resting')-(b.status==='resting')||((b.seasons||[]).includes(ns))-((a.seasons||[]).includes(ns))||(a.kind||'').localeCompare(b.kind||'')||a.name.localeCompare(b.name));
- const vis=sorted.filter(matches);
- const cols=innerWidth<=560?2:innerWidth<=1000?4:6,total=Math.max(anyF()?cols:12,Math.ceil((vis.length+1)/cols)*cols);
- const html=vis.map(i=>{const k=K[i.kind]||K.remedy,rest=i.status==='resting';return '<button type="button" class="dr'+(rest?' rest':'')+'" data-open="'+esc(i.id)+'" style="--kc:'+kc(i.kind)+'"><span class="lab"><span class="k" aria-hidden="true">'+k.zh+'</span><span class="n">'+esc(i.name)+'</span>'+(i.zh?'<span class="c" lang="zh">'+esc(i.zh)+'</span>':'')+'<span class="sr">, '+k.en.toLowerCase()+'</span>'+(rest?'<span class="ps">Paused</span>':'')+'</span><span class="pull" aria-hidden="true"></span></button>'});
- /* the first empty slot is the real "add" button; the rest are clickable but hidden from keyboard and screen readers */
- for(let n=vis.length;n<total;n++)html.push(n===vis.length?'<button type="button" class="dr empty" data-new="1"><span class="lab"><span class="n">+ add</span><span class="sr"> a new entry</span></span><span class="pull" aria-hidden="true"></span></button>':'<button type="button" class="dr empty" data-new="1" tabindex="-1" aria-hidden="true"><span class="lab"><span class="n"></span></span><span class="pull"></span></button>');
- el.innerHTML=html.join('');
- const shown=items.filter(matches).length;
- $('capL').textContent=!items.length?'An empty cabinet. Click any drawer to fill it.':anyF()?(shown?shown+' of '+items.length+' drawers':'Nothing here yet. Use + add to start this drawer.'):items.length+(items.length===1?' drawer':' drawers')+' · in-season ones first';
- syncFilterUI();
-}
-function renderLower(){
- const r=[...items].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,6);
- $('recent').innerHTML=r.length?r.map(i=>'<button type="button" class="row" data-open="'+esc(i.id)+'" style="--kc:'+kc(i.kind)+'"><span class="k" aria-hidden="true">'+(K[i.kind]||K.remedy).zh+'</span><span><b>'+esc(i.name)+'</b><small>'+esc(i.purpose||(i.helps||[]).join(', ')||TIME[i.timing]||'')+'</small></span><time>'+ago(i.updated)+'</time></button>').join(''):'<p class="none">Entries you add or edit show up here.</p>';
- const all=[];items.forEach(i=>(i.log||[]).forEach(n=>all.push({i,n})));
- all.sort((a,b)=>String(b.n.d).localeCompare(String(a.n.d))||(b.n.ts||0)-(a.n.ts||0));
- $('notesAll').innerHTML=all.length?all.slice(0,6).map(({i,n})=>'<button type="button" class="row" data-open="'+esc(i.id)+'"><span><q>'+esc(n.t)+'</q><small>'+esc(i.name)+'</small></span><time>'+esc(fmtD(n.d))+'</time></button>').join(''):'<p class="none">Open a drawer and add a dated note, like "used less ginger, better".</p>';
- const p=pantryList();
- $('pantry').innerHTML=p.length?p.map(([n,c])=>'<button type="button" data-ing="'+esc(n)+'" aria-pressed="'+F.ings.includes(n)+'">'+esc(n)+'<span aria-hidden="true">'+c+'</span><span class="sr">, in '+c+(c===1?' entry':' entries')+'</span></button>').join(''):'<p class="none">Ingredients you list in your recipes will collect here.</p>';
- F.ings=F.ings.filter(n=>p.some(([x])=>x===n));if(!$('ingPop').hidden)renderIngList();
-}
-function draftList(){return Object.entries(drafts).filter(([,v])=>v&&v.data).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0))}
-function renderDrafts(){
- const l=draftList(),el=$('drafts');el.hidden=!l.length;
- el.innerHTML=l.length?'<h2 id="dftH">Drafts</h2>'+l.map(([k,v])=>{const ed=v.id&&items.some(x=>x.id===v.id);return '<span class="dft"><button type="button" data-draft="'+esc(k)+'">'+esc(v.data.name.trim()||'Untitled')+'<small>'+(ed?'edits':'new')+' · '+ago(v.ts)+'</small></button><button type="button" data-ddel="'+esc(k)+'" aria-label="Discard draft: '+esc(v.data.name.trim()||'Untitled')+'">×</button></span>'}).join(''):'';
-}
-function renderAll(){renderLower();renderDrawers();renderDrafts()}
-function renderIngList(){
- const q=$('ingQ').value.trim().toLowerCase(),p=pantryList().filter(([n])=>!q||n.includes(q));
- $('ingList').innerHTML=p.length?p.map(([n,c],k)=>'<label><input type="checkbox" data-ingc="'+esc(n)+'"'+(F.ings.includes(n)?' checked':'')+'>'+esc(n)+'<small>'+c+'</small></label>').join(''):'<p class="none">'+(pantryList().length?'No ingredient matches that.':'Ingredients from your recipes will show up here.')+'</p>';
-}
-function openIng(){$('ingPop').hidden=false;$('ingBtn').setAttribute('aria-expanded','true');$('ingQ').value='';renderIngList();setTimeout(()=>$('ingQ').focus(),0)}
-function closeIng(){$('ingPop').hidden=true;$('ingBtn').setAttribute('aria-expanded','false')}
-
-/* ---- slip ---- */
-let opener=null;
-function openOv(labelId){const d=$('ov');d.setAttribute('aria-labelledby',labelId);if(!d.open){opener=document.activeElement;document.body.classList.add('ovopen');document.body.style.overflow='hidden';d.showModal()}}
-function closeOv(){if($('ov').open)$('ov').close()}
-/* runs however the sheet closes: ×, Esc, a click outside, or code */
-$('ov').addEventListener('close',()=>{const wasForm=!$('form').hidden;document.body.classList.remove('ovopen');document.body.style.overflow='';openId=null;if(wasForm)leaveForm();
- placeToast();const back=opener&&document.contains(opener)?opener:$('drawers');opener=null;back.focus({preventScroll:true})});
-function showView(id){
- const i=items.find(x=>x.id===id);if(!i)return;openId=id;
- const ing=lines(i.ingr),st=lines(stripNums(i.steps)),log=[...(i.log||[])].map((n,idx)=>({...n,idx})).sort((a,b)=>String(b.d).localeCompare(String(a.d))||(b.ts||0)-(a.ts||0));
- const seas=(i.seasons||[]).map(s=>(SEAS.find(x=>x[0]===s)||[,'',''])).map(x=>x[1]+' '+x[2]).join(', ');
- const facts=[['Helps with',(i.helps||[]).join(', ')],['Season',seas],['When',TIME[i.timing]],['Nature',NAT[i.nature]],['Amount',i.dose],['Source',i.source],['Tags',i.tags]].filter(f=>f[1]);
- $('view').innerHTML='<p class="kind"><span class="stamp" style="--kc:'+kc(i.kind)+'" aria-hidden="true">'+(K[i.kind]||K.remedy).zh+'</span>'+(K[i.kind]||K.remedy).en+(i.status==='resting'?' · Paused':'')+'</p><h2 id="vTitle" tabindex="-1">'+esc(i.name)+'</h2>'+(i.zh?'<p class="czh" lang="zh">'+esc(i.zh)+'</p>':'')+(i.purpose?'<p class="why">'+esc(i.purpose)+'</p>':'')+
-  (drafts[i.id]?'<div class="dnote"><span>You have unsaved edits to this from '+ago(drafts[i.id].ts)+'.</span><button type="button" class="linkb" data-draft="'+esc(i.id)+'">Continue editing</button></div>':'')+
-  (facts.length?'<dl class="facts">'+facts.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>':'')+
-  (ing.length?'<h3>'+(i.kind==='practice'?'What I need':'Ingredients')+'</h3><ul class="ing">'+ing.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
-  (st.length?'<h3>Method</h3><ol class="steps">'+st.map(x=>'<li><span>'+esc(x)+'</span></li>').join('')+'</ol>':'')+
-  (i.notes?'<h3>Notes</h3><p class="txt">'+esc(i.notes)+'</p>':'')+
-  '<h3>Log</h3>'+(log.length?'<ul class="notes">'+log.map(n=>'<li><time>'+esc(fmtD(n.d))+'</time><span>'+esc(n.t)+'</span><button type="button" data-delnote="'+n.idx+'" aria-label="Delete note from '+esc(fmtD(n.d))+'">×</button></li>').join('')+'</ul>':'')+
-  '<div class="addnote"><label class="sr" for="noteIn">Add a dated note</label><input id="noteIn" placeholder="Made it today, added goji berries…"><button class="btn" type="button" id="noteBtn">Add</button></div>'+
-  '<div class="acts"><button class="btn" type="button" id="editBtn">Edit</button><button class="btn lite" type="button" id="restBtn">'+(i.status==='resting'?'Mark as using':'Pause')+'</button><button class="btn red" type="button" id="delBtn">Delete</button></div>';
- if(!$('form').hidden&&dKey)leaveForm();
- $('view').hidden=false;$('form').hidden=true;openOv('vTitle');$('vTitle').focus();
-}
-const FL=['name','zh','purpose','nature','timing','dose','status','ingr','steps','source','tags','notes'];
-const uid=()=>'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function fillForm(d){
- $('k-'+(K[d.kind]?d.kind:'remedy')).checked=true;
- FL.forEach(f=>$('f-'+f).value=d[f]||'');
- $('f-steps').value=numberSteps(stripNums(d.steps));
- if(!$('f-timing').value)$('f-timing').value='morning';if(!$('f-status').value)$('f-status').value='active';
- document.querySelectorAll('#fHelps input').forEach(c=>c.checked=(d.helps||[]).includes(c.value));
- document.querySelectorAll('#fSeas input').forEach(c=>c.checked=(d.seasons||[]).includes(c.value));
-}
-function formData(){
- const o={kind:(document.querySelector('input[name=kind]:checked')||{}).value||'remedy'};
- FL.forEach(f=>o[f]=$('f-'+f).value);
- o.steps=stripNums(o.steps).replace(/\s+$/,'');
- o.helps=[...document.querySelectorAll('#fHelps input:checked')].map(c=>c.value);
- o.seasons=[...document.querySelectorAll('#fSeas input:checked')].map(c=>c.value);
- return o;
-}
-function draftUI(){const has=!!(dKey&&drafts[dKey]);$('cancelBtn').textContent=has?'Keep as draft':'Cancel';$('discBtn').hidden=!has;if(!has)$('dSave').textContent=''}
-/* key: the entry's id when editing, or new:<id> for a new entry */
-function showForm(data,id,key){
- openId=id||null;dKey=key||id||('new:'+uid());
- $('fTitle').textContent=id?'Edit '+(data?.name||''):'Add a drawer';$('fKind').textContent=id?'Editing':'New entry';
- fillForm(Object.assign({kind:F.kind!=='all'?F.kind:'remedy',timing:'morning',status:'active',helps:F.help?[F.help]:[],seasons:F.seas?[F.seas]:[]},data||{}));
- dBase=JSON.stringify(formData());
- const dr=drafts[dKey];
- if(dr){fillForm(dr.data);$('dBan').innerHTML='<span>Picked up your unsaved draft from '+esc(ago(dr.ts))+'.</span>';$('dBan').hidden=false;$('dSave').textContent='Draft saved'}
- else $('dBan').hidden=true;
- draftUI();
- nameErr(false);
- $('view').hidden=true;$('form').hidden=false;openOv('fTitle');$('f-name').focus();
-}
-function nameErr(on){$('nameErr').hidden=!on;const f=$('f-name');on?(f.setAttribute('aria-invalid','true'),f.setAttribute('aria-describedby','nameErr')):(f.removeAttribute('aria-invalid'),f.removeAttribute('aria-describedby'))}
-function saveDraft(){
- if(!dKey||$('form').hidden)return;
- if($('f-name').value.trim())nameErr(false);
- const cur=formData();
- if(JSON.stringify(cur)===dBase)delete drafts[dKey];
- else drafts[dKey]={data:cur,id:openId,ts:Date.now()};
- persist();draftUI();if(drafts[dKey])$('dSave').textContent='Draft saved';
-}
-/* closing the form any way keeps what was typed */
-function leaveForm(){
- const kept=dKey&&drafts[dKey];dKey=null;
- renderDrafts();if(kept)toast('Kept as a draft. It\u2019s under Drafts when you want it.');
-}
-function openDraft(k){
- const v=drafts[k];if(!v)return;
- const it=v.id&&items.find(x=>x.id===v.id);
- if(it){showForm(it,it.id,k);return}
- let key=k;
- if(!k.startsWith('new:')){/* its entry was deleted: carry the draft on as a new entry */key='new:'+uid();drafts[key]={...v,id:null};delete drafts[k];persist()}
- showForm(null,null,key);
-}
-function discardDraft(k){
- const v=drafts[k];if(!v)return;delete drafts[k];persist();renderDrafts();
- undoData={__draft:[k,v]};toast('Draft discarded',undoData);
-}
-const hideToast=()=>{clearTimeout(tT);tT=setTimeout(()=>$('toast').classList.remove('on'),8000)};
-/* the sheet is a modal dialog, so the message has to live inside it while it's open or Undo can't be reached */
-const placeToast=()=>{const t=$('toast'),host=$('ov').open?$('ov'):document.body;if(t.parentNode!==host)host.appendChild(t)};
-function toast(m,data){placeToast();$('tmsg').textContent=m;undoData=data||null;$('undo').hidden=!data;$('toast').classList.add('on');hideToast()}
-function addNote(){
- const i=items.find(x=>x.id===openId),t=$('noteIn').value.trim();if(!i||!t)return;
- put({...i,log:[...(i.log||[]),{d:keyOf(new Date()),t,ts:Date.now()}],updated:Date.now()});showView(i.id);setTimeout(()=>$('noteIn')?.focus(),0);
-}
-
-/* ---- events ---- */
-document.addEventListener('click',e=>{
- const o=e.target.closest('[data-open]');if(o){showView(o.dataset.open);return}
- if(e.target.closest('[data-new]')){showForm(null);return}
- const dd=e.target.closest('[data-draft]');if(dd){openDraft(dd.dataset.draft);return}
- const dx=e.target.closest('[data-ddel]');if(dx){discardDraft(dx.dataset.ddel);return}
- const k=e.target.closest('[data-k]');if(k){F.kind=k.dataset.k;renderDrawers();return}
- const h=e.target.closest('[data-help]');if(h){F.help=F.help===h.dataset.help?'':h.dataset.help;renderDrawers();return}
- const s=e.target.closest('[data-seas]');if(s){F.seas=F.seas===s.dataset.seas?'':s.dataset.seas;renderDrawers();return}
- const g=e.target.closest('[data-ing]');if(g){const v=g.dataset.ing;F.ings=F.ings.includes(v)?F.ings.filter(x=>x!==v):[...F.ings,v];renderAll();document.querySelector('.filters').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
- const dn=e.target.closest('[data-delnote]');if(dn){const i=items.find(x=>x.id===openId);if(i){const log=[...(i.log||[])];log.splice(+dn.dataset.delnote,1);put({...i,log,updated:Date.now()});showView(i.id);toast('Note deleted',i)}return}
- if(e.target.id==='noteBtn'){addNote();return}
- if(e.target.id==='editBtn'){showForm(items.find(x=>x.id===openId),openId);return}
- if(e.target.id==='restBtn'){const i=items.find(x=>x.id===openId);if(i){put({...i,status:i.status==='resting'?'active':'resting',updated:Date.now()});showView(i.id)}return}
- if(e.target.id==='delBtn'){const i=items.find(x=>x.id===openId);if(i){closeOv();del(i.id);toast('Deleted “'+i.name+'”',i)}return}
-});
-document.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&e.target.id==='noteIn'){e.preventDefault();addNote()}
- if((e.metaKey||e.ctrlKey)&&e.key==='n'&&!$('ov').open){e.preventDefault();showForm(null)}
- if((e.metaKey||e.ctrlKey)&&e.key==='f'&&!$('ov').open){e.preventDefault();$('q').focus()}
-});
-/* a click outside the sheet closes it (only if the press also started outside, so drag-selecting text can't) */
-let downOut=false;const outside=e=>{const r=$('ov').getBoundingClientRect();return e.target===$('ov')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};
-$('ov').addEventListener('mousedown',e=>{downOut=outside(e)});
-$('ov').addEventListener('click',e=>{if(downOut&&outside(e))closeOv();downOut=false});
-$('toast').addEventListener('mouseenter',()=>clearTimeout(tT));$('toast').addEventListener('mouseleave',hideToast);
-$('toast').addEventListener('focusin',()=>clearTimeout(tT));$('toast').addEventListener('focusout',hideToast);
-$('xBtn').onclick=closeOv;
-$('cancelBtn').onclick=()=>{openId&&items.some(x=>x.id===openId)?showView(openId):closeOv()};
-$('discBtn').onclick=()=>{const k=dKey;if(!k)return;dKey=null;discardDraft(k);openId&&items.some(x=>x.id===openId)?showView(openId):closeOv()};
-(()=>{const ta=$('f-steps');
- const lineAt=(v,c)=>{const st=v.lastIndexOf('\n',c-1)+1,en=v.indexOf('\n',c);return {st,en:en<0?v.length:en}};
- const renum=()=>{const v=ta.value,nv=numberSteps(v);if(nv===v)return;
-  const c=ta.selectionStart,li=v.slice(0,c).split('\n').length-1,ol=v.split('\n'),nl=nv.split('\n');
-  const op=(ol[li].match(NUM)||[''])[0].length,np=(nl[li].match(NUM)||[''])[0].length,col=c-(v.lastIndexOf('\n',c-1)+1);
-  ta.value=nv;const ns=nl.slice(0,li).join('\n').length+(li?1:0);const p=ns+np+Math.max(0,col-op);ta.setSelectionRange(p,p)};
- const ins=(a,b,t)=>{ta.setSelectionRange(a,b);document.execCommand('insertText',false,t)||ta.setRangeText(t,a,b,'end')};
- ta.addEventListener('focus',()=>{if(!ta.value){ta.value='1. ';ta.setSelectionRange(3,3)}});
- ta.addEventListener('blur',()=>{if(!stripNums(ta.value).trim())ta.value=''});
- ta.addEventListener('keydown',e=>{
-  if(e.isComposing||e.metaKey||e.ctrlKey||e.altKey)return;
-  const v=ta.value,c=ta.selectionStart;if(c!==ta.selectionEnd)return;
-  const {st,en}=lineAt(v,c),line=v.slice(st,en),m=line.match(NUM),pre=m?m[0].length:0;
-  if(e.key==='Enter'&&!e.shiftKey){
-   if(m&&!line.slice(pre).trim()){e.preventDefault();ins(st,en,'');return} /* Return on an empty step ends the list */
-   if(m||!v.trim()){e.preventDefault();ins(c,c,'\n0. ')}                  /* new numbered step; renum fixes the number */
-  }
-  if(e.key==='Backspace'&&m&&c===st+pre&&st>0){e.preventDefault();ins(st-1,c,'')} /* backspace at a number joins the line above */
- });
- ta.addEventListener('input',renum);
-})();
-$('form').addEventListener('input',saveDraft);$('form').addEventListener('change',saveDraft);
-$('addBtn').onclick=()=>showForm(null);
-$('q').oninput=renderDrawers;
-$('ingBtn').onclick=()=>{$('ingPop').hidden?openIng():closeIng()};
-$('ingQ').oninput=renderIngList;
-$('ingList').addEventListener('change',e=>{const c=e.target.closest('[data-ingc]');if(!c)return;const v=c.dataset.ingc;F.ings=c.checked?[...new Set([...F.ings,v])]:F.ings.filter(x=>x!==v);renderDrawers()});
-$('ingClr').onclick=()=>{F.ings=[];renderIngList();renderDrawers()};
-$('ingDone').onclick=closeIng;
-document.addEventListener('mousedown',e=>{if(!$('ingPop').hidden&&!e.target.closest('.ingbox'))closeIng()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ingPop').hidden){closeIng();$('ingBtn').focus()}});
-$('clear').onclick=()=>{F={kind:'all',help:'',seas:'',ings:[]};closeIng();$('q').value='';renderAll()};
-let rw;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(renderDrawers,150)});
-$('undo').onclick=()=>{if(undoData?.__draft){const [k,v]=undoData.__draft;drafts[k]=v;persist();renderDrafts()}else if(undoData){const u=undoData;put(u);if($('ov').open&&!$('view').hidden&&openId===u.id)showView(u.id)}undoData=null;$('toast').classList.remove('on')};
-$('form').addEventListener('submit',e=>{
- e.preventDefault();const name=$('f-name').value.trim();if(!name){nameErr(true);$('f-name').focus();return}
- const prev=items.find(x=>x.id===openId);
- const obj={...(prev||{}),id:prev?prev.id:uid(),kind:document.querySelector('input[name=kind]:checked').value,created:prev?.created||Date.now(),updated:Date.now()};
- FL.forEach(f=>obj[f]=$('f-'+f).value.trim());obj.name=name;obj.steps=lines(stripNums(obj.steps)).join('\n');
- obj.helps=[...document.querySelectorAll('#fHelps input:checked')].map(c=>c.value);
- obj.seasons=[...document.querySelectorAll('#fSeas input:checked')].map(c=>c.value);
- if(dKey)delete drafts[dKey];dKey=null;
- put(obj);$('form').reset();$('dBan').hidden=true;showView(obj.id);
-});
-$('expBtn').onclick=async()=>{if(!S){toast('Backups work in the Mac app.');return}try{const n=await S.exportBackup();if(n)toast('Saved backup: '+n)}catch(e){toast("Couldn't write the backup.")}};
-$('impBtn').onclick=async()=>{if(!S){toast('Restoring works in the Mac app.');return}try{const d=await S.importBackup();if(!d)return;items=d.items;persist();renderAll();toast('Restored '+items.length+' drawers')}catch(e){toast("That file isn't a Medicine Drawer backup.")}};
-$('revBtn').onclick=()=>{S?S.reveal():toast('Your data file lives inside the Mac app.')};
-
-renderAll();load();
-}
-</script>
-</body>
+    <script src="app.js"></script>
+  </body>
 </html>
