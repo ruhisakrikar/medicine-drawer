@@ -2,16 +2,47 @@
   "name": "medicine-drawer",
   "productName": "The Medicine Drawer",
   "version": "1.1.0",
-  "description": "A personal notebook of remedies, recipes and practices.",
-  "main": "main.js",
+  "description": "A personal Mac app for keeping remedies, food-therapy recipes and daily practices, set out like a traditional Chinese medicine cabinet.",
+  "author": "Ruhi Sakrikar",
+  "license": "MIT",
+  "homepage": "https://github.com/ruhisakrikar/medicine-drawer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ruhisakrikar/medicine-drawer.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ruhisakrikar/medicine-drawer/issues"
+  },
+  "keywords": [
+    "electron",
+    "macos",
+    "tcm",
+    "journal",
+    "accessibility"
+  ],
   "private": true,
-  "devDependencies": {
-    "@electron/packager": "^18.4.4",
-    "electron": "^33.4.11"
+  "main": "main.js",
+  "engines": {
+    "node": ">=20"
   },
   "scripts": {
     "start": "electron .",
-    "package": "electron-packager . \"The Medicine Drawer\" --platform=darwin --arch=arm64 --icon=build/icon.icns --app-bundle-id=local.medicinedrawer.app --app-category-type=public.app-category.lifestyle --out=dist --overwrite --asar --ignore=^/build --ignore=^/dist --ignore=^/scripts",
+    "test": "playwright test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm test",
+    "package": "electron-packager . \"The Medicine Drawer\" --platform=darwin --arch=arm64 --icon=build/icon.icns --app-bundle-id=local.medicinedrawer.app --app-category-type=public.app-category.lifestyle --out=dist --overwrite --asar --ignore=^/build --ignore=^/dist --ignore=^/scripts --ignore=^/tests --ignore=^/docs --ignore=^/\\.github --ignore=^/test-results",
     "zip": "cd dist && zip -qry \"The-Medicine-Drawer-$npm_package_version.zip\" \"The Medicine Drawer-darwin-arm64/The Medicine Drawer.app\""
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@electron/packager": "^18.4.4",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.63.0",
+    "electron": "^33.4.11",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3"
   }
 }
