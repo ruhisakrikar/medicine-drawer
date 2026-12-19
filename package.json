@@ -32,7 +32,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run format:check && npm test",
-    "package": "electron-packager . \"The Medicine Drawer\" --platform=darwin --arch=arm64 --icon=build/icon.icns --app-bundle-id=local.medicinedrawer.app --app-category-type=public.app-category.lifestyle --out=dist --overwrite --asar --ignore=^/build --ignore=^/dist --ignore=^/scripts --ignore=^/tests --ignore=^/docs --ignore=^/[.] --ignore=^/test-results --ignore=^/playwright --ignore=^/eslint --ignore=[.]md$",
+    "package": "electron-packager . \"The Medicine Drawer\" --platform=darwin --arch=arm64 --icon=build/icon.icns --app-bundle-id=local.medicinedrawer.app --app-category-type=public.app-category.lifestyle --out=dist --overwrite --asar --ignore=^/build --ignore=^/dist --ignore=^/scripts --ignore=^/tests --ignore=^/docs --ignore=^/[.] --ignore=^/node_modules --ignore=^/test-results --ignore=^/playwright --ignore=^/eslint --ignore=[.]md$",
     "zip": "cd dist && zip -qry \"The-Medicine-Drawer-$npm_package_version.zip\" \"The Medicine Drawer-darwin-arm64/The Medicine Drawer.app\""
   },
   "devDependencies": {
